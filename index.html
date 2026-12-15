@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A Christmas maths puzzle. Can you seat 12 guests so everyone gets on with both neighbours?">
+  <meta name="description" content="A Christmas maths puzzle. Can you seat eight guests so everyone gets on with both neighbours?">
   <meta name="theme-color" content="#f9f4e9">
   <title>Christmas Seating Challenge</title>
   <link rel="stylesheet" href="styles.css">
@@ -32,14 +32,14 @@
           </svg>
         </div>
         <h1 id="game-title">Can you keep the peace at <em>Christmas dinner?</em></h1>
-        <p class="premise" id="premise">There are 12 guests. Each gets on with six others and clashes with five.</p>
+        <p class="premise" id="premise">There are eight guests. Each gets on with five others and clashes with two.</p>
         <p class="instructions">Seat everyone beside two people they get on with. Select two guests to swap their seats.</p>
       </div>
 
       <section class="board-card" aria-labelledby="board-title">
         <div class="board-header">
           <h2 id="board-title">The dinner table</h2>
-          <span class="clash-pill" id="clash-count">4 clashing pairs</span>
+          <span class="clash-pill" id="clash-count">2 clashing pairs</span>
         </div>
 
         <div class="board" id="board">
@@ -100,14 +100,16 @@
             <h2>Harmony guarantee index</h2>
             <p id="guarantee">A seating plan is guaranteed.</p>
           </div>
-          <output id="score" class="score" aria-label="Harmony guarantee index">1</output>
+          <output id="score" class="score" aria-label="Harmony guarantee index">1.25</output>
         </div>
         <div class="primary-actions">
           <button class="action primary" id="reveal" type="button">Show a seating plan <span aria-hidden="true">→</span></button>
+          <button class="action reset" id="undo" type="button" disabled>Undo</button>
           <button class="action reset" id="reset" type="button">Reset seats</button>
         </div>
         <div class="modes" role="group" aria-label="Choose a puzzle">
-          <button id="main-puzzle" type="button" hidden>12-guest puzzle</button>
+          <button id="main-puzzle" type="button" hidden>8-guest puzzle</button>
+          <button id="twelve-puzzle" type="button">12-guest puzzle</button>
           <button id="new-puzzle" type="button">New puzzle</button>
           <button id="custom-puzzle" type="button" aria-expanded="false" aria-controls="editor">Make your own table</button>
         </div>

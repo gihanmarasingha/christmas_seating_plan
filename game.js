@@ -19,8 +19,10 @@ const ui = {
   score: select('score'),
   guarantee: select('guarantee'),
   reveal: select('reveal'),
+  undo: select('undo'),
   reset: select('reset'),
   main: select('main-puzzle'),
+  twelve: select('twelve-puzzle'),
   random: select('new-puzzle'),
   custom: select('custom-puzzle'),
   editor: select('editor'),
@@ -93,16 +95,28 @@ function createPuzzle(mode, graph, initialOrder) {
     graph,
     initialOrder,
     order: [...initialOrder],
+    history: [],
     names: guestIds(graph.length).map(guest => SHORT_LABELS[guest]),
   };
 }
 
-function fixedPuzzle() {
+function openingPuzzle() {
+  const count = 8;
+  const graph = Array(count).fill(0);
+  for (const [first, second] of pairs(count)) {
+    const gap = second - first;
+    const distance = Math.min(gap, count - gap);
+    setFriendship(graph, first, second, distance !== 3);
+  }
+  return createPuzzle('main', graph, [0, 1, 4, 3, 2, 5, 6, 7]);
+}
+
+function twelveGuestPuzzle() {
   const graph = Array(MAX_GUESTS).fill(0);
   for (const [first, second] of pairs(MAX_GUESTS)) {
     setFriendship(graph, first, second, first % 2 !== second % 2);
   }
-  return createPuzzle('main', graph, [0, 1, 2, 4, 3, 5, 6, 7, 9, 8, 10, 11]);
+  return createPuzzle('twelve', graph, [0, 1, 2, 4, 3, 5, 6, 7, 9, 8, 10, 11]);
 }
 
 function randomPuzzle() {
@@ -285,6 +299,7 @@ function renderBoard() {
   const clashes = countClashes(graph, order);
   ui.clashes.textContent = clashes ? clashLabel(clashes) : 'No clashes';
   ui.clashes.classList.toggle('solved', clashes === 0);
+  ui.undo.disabled = puzzle.history.length === 0;
 }
 
 function renderGuarantee() {
@@ -330,6 +345,7 @@ function pickSeat(seat) {
 
   const first = puzzle.order.indexOf(selectedGuest);
   const firstName = guestName(selectedGuest);
+  puzzle.history.push({ order: [...puzzle.order], action: 'Swap' });
   selectedGuest = null;
   [puzzle.order[first], puzzle.order[seat]] = [guest, puzzle.order[first]];
   renderBoard();
@@ -385,6 +401,7 @@ async function revealPlan() {
     celebrate('This seating plan already works. Nobody is next to someone they clash with.');
     return;
   }
+  puzzle.history.push({ order: [...puzzle.order], action: 'Solution reveal' });
   if (reducedMotion.matches) {
     puzzle.order = target;
     renderBoard();
@@ -456,7 +473,10 @@ function loadPuzzle(next) {
   ui.custom.setAttribute('aria-expanded', String(isCustom));
   ui.custom.textContent = isCustom ? 'Go to table editor' : 'Make your own table';
   ui.main.hidden = puzzle.mode === 'main';
+  ui.twelve.hidden = puzzle.mode === 'twelve';
   if (puzzle.mode === 'main') {
+    ui.premise.textContent = 'There are eight guests. Each gets on with five others and clashes with two.';
+  } else if (puzzle.mode === 'twelve') {
     ui.premise.textContent = 'There are 12 guests. Each gets on with six others and clashes with five.';
   } else {
     ui.premise.textContent = `There are ${puzzle.graph.length} guests at this table. Select a guest to see who they get on with.`;
@@ -470,15 +490,30 @@ function loadPuzzle(next) {
 }
 
 ui.reveal.addEventListener('click', revealPlan);
+ui.undo.addEventListener('click', () => {
+  const previous = puzzle.history.pop();
+  if (!previous) return;
+  stopReveal();
+  selectedGuest = null;
+  puzzle.order = previous.order;
+  renderBoard();
+  const clashes = countClashes(puzzle.graph, puzzle.order);
+  announce(`${previous.action} undone. ${clashes ? clashLabel(clashes) : 'No clashes'}.`);
+});
 ui.reset.addEventListener('click', () => {
   stopReveal();
   puzzle.order = [...puzzle.initialOrder];
+  puzzle.history.length = 0;
   selectedGuest = null;
   renderBoard();
   announce(`Seats reset. ${clashLabel(countClashes(puzzle.graph, puzzle.order))}.`);
 });
 ui.main.addEventListener('click', () => {
-  loadPuzzle(fixedPuzzle());
+  loadPuzzle(openingPuzzle());
+  seatButtons[0].focus({ preventScroll: true });
+});
+ui.twelve.addEventListener('click', () => {
+  loadPuzzle(twelveGuestPuzzle());
   seatButtons[0].focus({ preventScroll: true });
 });
 ui.random.addEventListener('click', () => loadPuzzle(randomPuzzle()));
@@ -508,4 +543,4 @@ ui.name.addEventListener('input', () => {
 ui.name.addEventListener('blur', () => {
   ui.name.value = guestName(editedGuest);
 });
-loadPuzzle(fixedPuzzle());
+loadPuzzle(openingPuzzle());

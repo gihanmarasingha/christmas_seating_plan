@@ -172,13 +172,16 @@ h1 em { display: block; color: var(--wine); font-weight: inherit; }
 }
 .seats { pointer-events: none; }
 .seat {
+  --seat-diameter: clamp(36px, calc(21px + 3.8vw), 46px);
   position: absolute;
   display: grid;
   place-items: center;
   transform: translate(-50%, -50%);
   pointer-events: auto;
-  width: clamp(36px, 10%, 46px);
-  aspect-ratio: 1;
+  width: var(--seat-diameter);
+  height: var(--seat-diameter);
+  -webkit-appearance: none;
+  appearance: none;
   border: 1.6px solid #5e795e;
   border-radius: 50%;
   padding: 0;
@@ -381,7 +384,7 @@ fieldset:disabled { opacity: .6; }
   .seal { width: 26px; height: 26px; flex-basis: 26px; font-size: 20px; }
   .math-link { font-size: 12px; }
   .board-card { padding-inline: 7px; }
-  .seat { width: clamp(32px, 11%, 36px); }
+  .seat { --seat-diameter: clamp(32px, 9vw, 36px); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; }

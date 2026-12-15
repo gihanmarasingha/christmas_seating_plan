@@ -20,6 +20,7 @@ const ui = {
   guarantee: select('guarantee'),
   reveal: select('reveal'),
   undo: select('undo'),
+  redo: select('redo'),
   reset: select('reset'),
   main: select('main-puzzle'),
   twelve: select('twelve-puzzle'),
@@ -96,6 +97,7 @@ function createPuzzle(mode, graph, initialOrder) {
     initialOrder,
     order: [...initialOrder],
     history: [],
+    redo: [],
     names: guestIds(graph.length).map(guest => SHORT_LABELS[guest]),
   };
 }
@@ -299,7 +301,8 @@ function renderBoard() {
   const clashes = countClashes(graph, order);
   ui.clashes.textContent = clashes ? clashLabel(clashes) : 'No clashes';
   ui.clashes.classList.toggle('solved', clashes === 0);
-  ui.undo.disabled = puzzle.history.length === 0;
+  ui.undo.setAttribute('aria-disabled', String(puzzle.history.length === 0));
+  ui.redo.setAttribute('aria-disabled', String(puzzle.redo.length === 0 || revealing));
 }
 
 function renderGuarantee() {
@@ -320,6 +323,11 @@ function celebrate(message) {
   announce(message);
   ui.card.classList.remove('celebrate');
   requestAnimationFrame(() => ui.card.classList.add('celebrate'));
+}
+
+function recordSeatingChange(action, before, after) {
+  puzzle.history.push({ action, before, after: [...after] });
+  puzzle.redo.length = 0;
 }
 
 function pickSeat(seat) {
@@ -345,9 +353,10 @@ function pickSeat(seat) {
 
   const first = puzzle.order.indexOf(selectedGuest);
   const firstName = guestName(selectedGuest);
-  puzzle.history.push({ order: [...puzzle.order], action: 'Swap' });
+  const before = [...puzzle.order];
   selectedGuest = null;
   [puzzle.order[first], puzzle.order[seat]] = [guest, puzzle.order[first]];
+  recordSeatingChange('Swap', before, puzzle.order);
   renderBoard();
   const clashes = countClashes(puzzle.graph, puzzle.order);
   if (!clashes) {
@@ -401,7 +410,7 @@ async function revealPlan() {
     celebrate('This seating plan already works. Nobody is next to someone they clash with.');
     return;
   }
-  puzzle.history.push({ order: [...puzzle.order], action: 'Solution reveal' });
+  recordSeatingChange('Solution reveal', [...puzzle.order], target);
   if (reducedMotion.matches) {
     puzzle.order = target;
     renderBoard();
@@ -465,6 +474,7 @@ function renderEditor() {
 }
 
 function loadPuzzle(next) {
+  if (revealing) puzzle.order = [...puzzle.history.at(-1).after];
   stopReveal();
   puzzle = next;
   selectedGuest = null;
@@ -489,21 +499,29 @@ function loadPuzzle(next) {
   announce(PROMPT);
 }
 
-ui.reveal.addEventListener('click', revealPlan);
-ui.undo.addEventListener('click', () => {
-  const previous = puzzle.history.pop();
-  if (!previous) return;
+function stepSeatingHistory(isRedo) {
+  if (isRedo && revealing) return;
+  const from = isRedo ? puzzle.redo : puzzle.history;
+  const to = isRedo ? puzzle.history : puzzle.redo;
+  const entry = from.pop();
+  if (!entry) return;
   stopReveal();
   selectedGuest = null;
-  puzzle.order = previous.order;
+  to.push(entry);
+  puzzle.order = [...(isRedo ? entry.after : entry.before)];
   renderBoard();
   const clashes = countClashes(puzzle.graph, puzzle.order);
-  announce(`${previous.action} undone. ${clashes ? clashLabel(clashes) : 'No clashes'}.`);
-});
+  announce(`${entry.action} ${isRedo ? 'redone' : 'undone'}. ${clashes ? clashLabel(clashes) : 'No clashes'}.`);
+}
+
+ui.reveal.addEventListener('click', revealPlan);
+ui.undo.addEventListener('click', () => stepSeatingHistory(false));
+ui.redo.addEventListener('click', () => stepSeatingHistory(true));
 ui.reset.addEventListener('click', () => {
   stopReveal();
   puzzle.order = [...puzzle.initialOrder];
   puzzle.history.length = 0;
+  puzzle.redo.length = 0;
   selectedGuest = null;
   renderBoard();
   announce(`Seats reset. ${clashLabel(countClashes(puzzle.graph, puzzle.order))}.`);

@@ -203,7 +203,14 @@ h1 em { display: block; color: var(--wine); font-weight: inherit; }
 .seat:focus-visible { outline: 3px solid #976325; outline-offset: 5px; z-index: 2; }
 .seat:disabled { opacity: 1; }
 .seat .initials { pointer-events: none; }
+.board-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(94px, 1fr);
+  align-items: center;
+  gap: 8px;
+}
 .legend {
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -225,6 +232,33 @@ h1 em { display: block; color: var(--wine); font-weight: inherit; }
   color: white;
   font: normal bold 13px/1 var(--sans);
 }
+.history-tools { display: flex; gap: 6px; justify-self: end; }
+.history-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--pine);
+  background: #f6f2e7;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.history-button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.history-button[aria-disabled="true"] {
+  cursor: default;
+  color: #8c9388;
+  background: transparent;
+}
+.history-button[aria-disabled="false"]:hover { background: #e6eddf; }
 .table-status {
   padding-top: 11px;
   margin-top: 12px;
@@ -322,6 +356,8 @@ fieldset:disabled { opacity: .6; }
   .footer { max-width: 630px; }
 }
 @media (max-width: 450px) {
+  .board-tools { display: flex; justify-content: space-between; }
+  .legend { gap: 7px 12px; }
   .primary-actions { gap: 6px; }
   .primary-actions .action { padding-inline: 10px; }
   .primary-actions .primary span { display: none; }

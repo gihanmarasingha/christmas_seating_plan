@@ -32,8 +32,7 @@
           </svg>
         </div>
         <h1 id="game-title">Can you keep the peace at <em>Christmas dinner?</em></h1>
-        <p class="premise" id="premise">There are eight guests. Each gets on with five others and clashes with two.</p>
-        <p class="instructions">Seat everyone beside two people they get on with. Select two guests to swap their seats.</p>
+        <p class="premise" id="premise">Each guest gets on with five others. Seat everyone beside two people they get on with.</p>
       </div>
 
       <section class="board-card" aria-labelledby="board-title">
@@ -87,11 +86,19 @@
           <div class="seats" id="seats" role="group" aria-label="Guests in clockwise seating order"></div>
         </div>
 
-        <div class="board-tools">
-          <div class="legend" aria-label="Table legend">
-            <span><i class="legend-line" aria-hidden="true"></i> Get on</span>
-            <span><i class="legend-cross" aria-hidden="true">×</i> Clash</span>
+        <div class="legend" aria-label="Table legend">
+          <span><i class="legend-line" aria-hidden="true"></i> Get on</span>
+          <span><i class="legend-cross" aria-hidden="true">×</i> Clash</span>
+        </div>
+        <p id="table-status" class="table-status" role="status">Select two guests to swap seats.</p>
+        <div class="puzzle-tools">
+          <div class="puzzle-size">
+            <label for="puzzle-count">Guests</label>
+            <select id="puzzle-count"></select>
           </div>
+          <button class="action primary" id="new-puzzle" type="button">New puzzle</button>
+        </div>
+        <div class="board-tools">
           <div class="history-tools" role="group" aria-label="Seating history">
             <button class="history-button" id="undo" type="button" aria-label="Undo" aria-disabled="true" title="Undo">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -104,8 +111,9 @@
               </svg>
             </button>
           </div>
+          <button class="text-action" id="reset" type="button">Reset seats</button>
+          <button class="text-action reveal" id="reveal" type="button">Show solution</button>
         </div>
-        <p id="table-status" class="table-status" role="status">Select a guest to see who they get on with.</p>
       </section>
 
       <div class="controls">
@@ -116,14 +124,7 @@
           </div>
           <output id="score" class="score" aria-label="Harmony guarantee index">1.25</output>
         </div>
-        <div class="primary-actions">
-          <button class="action primary" id="reveal" type="button">Show a seating plan <span aria-hidden="true">→</span></button>
-          <button class="action reset" id="reset" type="button">Reset seats</button>
-        </div>
-        <div class="modes" role="group" aria-label="Choose a puzzle">
-          <button id="main-puzzle" type="button" hidden>8-guest puzzle</button>
-          <button id="twelve-puzzle" type="button">12-guest puzzle</button>
-          <button id="new-puzzle" type="button">New puzzle</button>
+        <div class="modes">
           <button id="custom-puzzle" type="button" aria-expanded="false" aria-controls="editor">Make your own table</button>
         </div>
       </div>

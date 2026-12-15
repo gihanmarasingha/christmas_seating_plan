@@ -5,8 +5,10 @@ const CENTRE = 230;
 const SEAT_RADIUS = 183;
 const SHORT_LABELS = 'ABCDEFGHIJKL';
 const MIN_GUESTS = 3;
+const MIN_PUZZLE_GUESTS = 7;
 const MAX_GUESTS = 12;
-const PROMPT = 'Select a guest to see who they get on with.';
+const PROMPT = 'Select two guests to swap seats.';
+const GOAL = 'Seat everyone beside two people they get on with.';
 const select = id => document.getElementById(id);
 const ui = {
   premise: select('premise'),
@@ -22,9 +24,8 @@ const ui = {
   undo: select('undo'),
   redo: select('redo'),
   reset: select('reset'),
-  main: select('main-puzzle'),
-  twelve: select('twelve-puzzle'),
   random: select('new-puzzle'),
+  puzzleCount: select('puzzle-count'),
   custom: select('custom-puzzle'),
   editor: select('editor'),
   count: select('guest-count'),
@@ -37,6 +38,7 @@ const numberFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }
 
 let puzzle;
 let customPuzzle;
+let pressPuzzleShown = false;
 let selectedGuest = null;
 let editedGuest = 0;
 let revealSequence = 0;
@@ -121,8 +123,7 @@ function twelveGuestPuzzle() {
   return createPuzzle('twelve', graph, [0, 1, 2, 4, 3, 5, 6, 7, 9, 8, 10, 11]);
 }
 
-function randomPuzzle() {
-  const count = 7 + Math.floor(Math.random() * 6);
+function randomPuzzle(count) {
   const ids = guestIds(count);
   const graph = ids.map(guest => ((1 << count) - 1) ^ (1 << guest));
   const degrees = ids.map(() => count - 1);
@@ -315,8 +316,14 @@ function renderGuarantee() {
     : 'A seating plan may still be possible.';
 }
 
-function announce(message) {
-  ui.status.textContent = message;
+function announce(message, details) {
+  ui.status.replaceChildren(message);
+  if (details) {
+    const description = document.createElement('span');
+    description.className = 'sr-only';
+    description.textContent = ` ${details}`;
+    ui.status.append(description);
+  }
 }
 
 function celebrate(message) {
@@ -345,9 +352,9 @@ function pickSeat(seat) {
     const friends = guestIds(puzzle.graph.length)
       .filter(other => getOn(puzzle.graph, guest, other)).map(guestName);
     renderBoard();
-    announce(friends.length
-      ? `${guestName(guest)} gets on with ${friends.join(', ')}. Select another guest to swap.`
-      : `${guestName(guest)} gets on with nobody. Select another guest to swap.`);
+    const name = guestName(guest);
+    announce(`${name} selected. Choose another guest to swap.`, friends.length
+      ? `${name} gets on with ${friends.join(', ')}.` : `${name} gets on with nobody.`);
     return;
   }
 
@@ -360,7 +367,7 @@ function pickSeat(seat) {
   renderBoard();
   const clashes = countClashes(puzzle.graph, puzzle.order);
   if (!clashes) {
-    celebrate('You solved it! Everyone gets on with both neighbours.');
+    celebrate('Solved! Nobody clashes. Try a new puzzle.');
   } else {
     announce(`Swapped ${firstName} and ${guestName(guest)}. ${clashLabel(clashes)} left.`);
   }
@@ -482,14 +489,12 @@ function loadPuzzle(next) {
   ui.editor.hidden = !isCustom;
   ui.custom.setAttribute('aria-expanded', String(isCustom));
   ui.custom.textContent = isCustom ? 'Go to table editor' : 'Make your own table';
-  ui.main.hidden = puzzle.mode === 'main';
-  ui.twelve.hidden = puzzle.mode === 'twelve';
   if (puzzle.mode === 'main') {
-    ui.premise.textContent = 'There are eight guests. Each gets on with five others and clashes with two.';
+    ui.premise.textContent = `Each guest gets on with five others. ${GOAL}`;
   } else if (puzzle.mode === 'twelve') {
-    ui.premise.textContent = 'There are 12 guests. Each gets on with six others and clashes with five.';
+    ui.premise.textContent = `Each of the 12 guests clashes with five others. ${GOAL}`;
   } else {
-    ui.premise.textContent = `There are ${puzzle.graph.length} guests at this table. Select a guest to see who they get on with.`;
+    ui.premise.textContent = GOAL;
   }
   makeSeats(puzzle.order.length);
   drawPlaces();
@@ -526,15 +531,19 @@ ui.reset.addEventListener('click', () => {
   renderBoard();
   announce(`Seats reset. ${clashLabel(countClashes(puzzle.graph, puzzle.order))}.`);
 });
-ui.main.addEventListener('click', () => {
-  loadPuzzle(openingPuzzle());
-  seatButtons[0].focus({ preventScroll: true });
+ui.puzzleCount.replaceChildren(...Array.from({ length: MAX_GUESTS - MIN_PUZZLE_GUESTS + 1 }, (_, index) => {
+  const count = index + MIN_PUZZLE_GUESTS;
+  return option(count, count);
+}));
+ui.puzzleCount.value = '8';
+ui.random.addEventListener('click', event => {
+  const count = Number(ui.puzzleCount.value);
+  const showPressPuzzle = count === MAX_GUESTS && !pressPuzzleShown;
+  if (showPressPuzzle) pressPuzzleShown = true;
+  loadPuzzle(showPressPuzzle ? twelveGuestPuzzle() : randomPuzzle(count));
+  announce(`New puzzle with ${count} guests. ${PROMPT}`);
+  if (event.detail === 0) seatButtons[0].focus();
 });
-ui.twelve.addEventListener('click', () => {
-  loadPuzzle(twelveGuestPuzzle());
-  seatButtons[0].focus({ preventScroll: true });
-});
-ui.random.addEventListener('click', () => loadPuzzle(randomPuzzle()));
 ui.custom.addEventListener('click', () => {
   customPuzzle ??= makeCustomPuzzle(8);
   if (puzzle.mode !== 'custom') loadPuzzle(customPuzzle);

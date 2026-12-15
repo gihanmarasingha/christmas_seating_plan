@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A Christmas maths puzzle. Can you seat 12 guests so everyone gets on with both neighbours?">
+  <meta name="theme-color" content="#f9f4e9">
+  <title>Christmas Seating Challenge</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="wordmark" href="./" aria-label="Christmas Seating Challenge home">
+        <span class="seal" aria-hidden="true">✦</span>
+        Christmas Seating Challenge
+      </a>
+      <a class="math-link" href="#maths">The maths <span aria-hidden="true">↘</span></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="play" aria-labelledby="game-title">
+      <div class="intro">
+        <div class="holly" aria-hidden="true">
+          <svg viewBox="0 0 78 35" width="78" height="35">
+            <path d="M6 28c17 1 31-6 41-16M16 28C12 20 16 10 22 4c1 8 2 12 0 19M25 25c5-6 11-17 23-20-1 7-9 15-15 17M28 25c11-5 25-3 33 3-12 4-23 5-33-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="16" r="3" fill="#a03838"/>
+            <circle cx="57" cy="14" r="2.5" fill="#a03838"/>
+            <circle cx="56" cy="20" r="2.6" fill="#a03838"/>
+          </svg>
+        </div>
+        <h1 id="game-title">Can you keep the peace at <em>Christmas dinner?</em></h1>
+        <p class="premise" id="premise">There are 12 guests. Each gets on with six others and clashes with five.</p>
+        <p class="instructions">Seat everyone beside two people they get on with. Select two guests to swap their seats.</p>
+      </div>
+
+      <section class="board-card" aria-labelledby="board-title">
+        <div class="board-header">
+          <h2 id="board-title">The dinner table</h2>
+          <span class="clash-pill" id="clash-count">4 clashing pairs</span>
+        </div>
+
+        <div class="board" id="board">
+          <svg class="table-art" viewBox="0 0 460 460" aria-hidden="true">
+            <defs>
+              <pattern id="linen" width="8" height="8" patternUnits="userSpaceOnUse">
+                <path d="M0 0H8M0 0V8" stroke="#ab8352" stroke-opacity=".16" stroke-width=".7"/>
+              </pattern>
+              <radialGradient id="cloth">
+                <stop stop-color="#fff9ed"/>
+                <stop offset="1" stop-color="#eee2c7"/>
+              </radialGradient>
+              <g id="sprig">
+                <path d="M0 0C15 0 21-3 33-8M6 0c4-7 5-10 5-14M12-1c5 3 10 4 15 4M16-3c4-6 6-10 6-14M23-5c5 3 10 3 15 1M29-7c3-4 4-7 4-11" fill="none" stroke="#55745b" stroke-width="1.65" stroke-linecap="round"/>
+                <circle cx="4" cy="3" r="2.5" fill="#a43e3b"/>
+                <circle cx="9" cy="4" r="2" fill="#a43e3b"/>
+              </g>
+              <g id="candle">
+                <circle r="11" fill="#fdf7e7" stroke="#bb9651" stroke-width="1.2"/>
+                <circle r="7.6" fill="none" stroke="#ddc99c" stroke-width=".7"/>
+                <path d="M0-5c1.5 3.5 3.3 4.3 3.3 6.2a3.3 3.3 0 0 1-6.6 0C-3.3-.7-1.9-2.2 0-5Z" fill="#be8032"/>
+              </g>
+            </defs>
+            <circle cx="230" cy="230" r="165" fill="#cdb992" opacity=".20" transform="translate(0 4)"/>
+            <circle cx="230" cy="230" r="165" fill="#fff7e6" stroke="#b99557" stroke-width="1.3"/>
+            <circle cx="230" cy="230" r="158" fill="url(#cloth)" stroke="#d2bb8a" stroke-width="1"/>
+            <circle cx="230" cy="230" r="158" fill="url(#linen)"/>
+            <circle cx="230" cy="230" r="135" fill="none" stroke="#bfa272" stroke-width=".9" stroke-dasharray="1.5 4"/>
+            <circle cx="230" cy="230" r="60" fill="#f9f1dc" stroke="#d4bf95" stroke-width=".85"/>
+            <g transform="translate(230 230)">
+              <use href="#sprig" transform="rotate(0) translate(23 27) rotate(-64)"/>
+              <use href="#sprig" transform="rotate(60) translate(23 27) rotate(-64)"/>
+              <use href="#sprig" transform="rotate(120) translate(23 27) rotate(-64)"/>
+              <use href="#sprig" transform="rotate(180) translate(23 27) rotate(-64)"/>
+              <use href="#sprig" transform="rotate(240) translate(23 27) rotate(-64)"/>
+              <use href="#sprig" transform="rotate(300) translate(23 27) rotate(-64)"/>
+              <use href="#candle" x="-13" y="7"/>
+              <use href="#candle" x="13" y="7"/>
+              <use href="#candle" y="-12"/>
+            </g>
+            <g id="place-settings"></g>
+            <g id="place-names"></g>
+            <g id="neighbour-links"></g>
+          </svg>
+          <div class="seats" id="seats" role="group" aria-label="Guests in clockwise seating order"></div>
+        </div>
+
+        <div class="legend" aria-label="Table legend">
+          <span><i class="legend-line" aria-hidden="true"></i> Get on</span>
+          <span><i class="legend-cross" aria-hidden="true">×</i> Clash</span>
+        </div>
+        <p id="table-status" class="table-status" role="status">Select a guest to see who they get on with.</p>
+      </section>
+
+      <div class="controls">
+        <div class="index-card">
+          <div>
+            <h2>Harmony guarantee index</h2>
+            <p id="guarantee">A seating plan is guaranteed.</p>
+          </div>
+          <output id="score" class="score" aria-label="Harmony guarantee index">1</output>
+        </div>
+        <div class="primary-actions">
+          <button class="action primary" id="reveal" type="button">Show a seating plan <span aria-hidden="true">→</span></button>
+          <button class="action reset" id="reset" type="button">Reset seats</button>
+        </div>
+        <div class="modes" role="group" aria-label="Choose a puzzle">
+          <button id="main-puzzle" type="button" hidden>12-guest puzzle</button>
+          <button id="new-puzzle" type="button">New puzzle</button>
+          <button id="custom-puzzle" type="button" aria-expanded="false" aria-controls="editor">Make your own table</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="editor" class="editor" aria-labelledby="editor-heading" hidden>
+      <div class="editor-intro">
+        <h2 id="editor-heading">Make your own table</h2>
+        <p>Choose a guest to rename them or change who they get on with. Every friendship goes both ways.</p>
+        <label for="guest-count">Number of guests</label>
+        <select id="guest-count"></select>
+      </div>
+      <div class="editor-form">
+        <div class="editor-fields">
+          <div>
+            <label for="edit-guest">Guest to edit</label>
+            <select id="edit-guest"></select>
+          </div>
+          <div>
+            <label for="guest-name">Guest name</label>
+            <input id="guest-name" type="text" maxlength="24" autocomplete="off">
+          </div>
+        </div>
+        <fieldset>
+          <legend>Gets on with</legend>
+          <div class="friends" id="friend-options"></div>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="maths" id="maths" aria-labelledby="maths-heading">
+      <div>
+        <h2 id="maths-heading">The maths behind the table</h2>
+        <p>Count how many other guests each person gets on with. Double the smallest count, then divide by the number at dinner. That’s your Christmas harmony guarantee index.</p>
+        <p>For three or more guests, a score of <strong>1 or more</strong> guarantees a way to seat everyone with two neighbours they get on with. A lower score can still leave room for a seating plan.</p>
+        <p>Mathematicians call a loop that follows friendships and visits every guest once a <strong>Hamiltonian cycle</strong>. The guarantee comes from <a href="https://doi.org/10.1112/plms/s3-2.1.69">Dirac’s theorem</a>.</p>
+      </div>
+      <div class="equation" role="group" aria-label="H equals two times F divided by N">
+        <div class="formula" aria-hidden="true">
+          <var>H</var> = <span class="fraction"><span>2 × <var>F</var></span><var>N</var></span>
+        </div>
+        <dl>
+          <div><dt>F</dt><dd>Fewest people any guest gets on with</dd></div>
+          <div><dt>N</dt><dd>Total number of guests</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Game concept and mathematics by <strong>Professor Gihan Marasingha</strong>, University of Exeter.
+  </footer>
+  <noscript><p class="noscript">Turn on JavaScript to play the Christmas Seating Challenge.</p></noscript>
+</body>
+</html>

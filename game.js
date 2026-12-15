@@ -353,8 +353,11 @@ function pickSeat(seat) {
       .filter(other => getOn(puzzle.graph, guest, other)).map(guestName);
     renderBoard();
     const name = guestName(guest);
-    announce(`${name} selected. Choose another guest to swap.`, friends.length
-      ? `${name} gets on with ${friends.join(', ')}.` : `${name} gets on with nobody.`);
+    const clue = friends.length
+      ? `The outlined guests get on with ${name}.`
+      : `${name} gets on with nobody at this table.`;
+    announce(`Select any other guest to swap seats. ${clue}`, friends.length
+      ? `${name} gets on with ${friends.join(', ')}.` : undefined);
     return;
   }
 
